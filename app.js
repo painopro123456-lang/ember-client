@@ -2,7 +2,6 @@
   const API = 'https://api.modrinth.com/v2/search';
   const CDN_FALLBACK = 'https://cdn.modrinth.com';
   const savedKey = 'ember-library-v1';
-  const profileKey = 'ember-profile-v1';
   const state = { view: 'home', activeFilters: { packs: 'all', mods: 'all' }, projects: new Map(), pages: { packs: 0, mods: 0 }, loadingMore: { packs: false, mods: false }, libraryFilter: 'all' };
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -18,19 +17,6 @@
   };
   const libraryRead = () => { try { const saved = JSON.parse(localStorage.getItem(savedKey) || '[]'); return Array.isArray(saved) ? saved : []; } catch { return []; } };
   const libraryWrite = items => { try { localStorage.setItem(savedKey, JSON.stringify(items)); } catch { toast('Your browser could not save the library.'); } updateCounts(); };
-  const profileRead = () => { try { const saved = JSON.parse(localStorage.getItem(profileKey) || '{}'); return { version: saved.version || '1.21.1', loader: saved.loader || 'fabric' }; } catch { return { version: '1.21.1', loader: 'fabric' }; } };
-  const loaderName = value => ({ fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge', quilt: 'Quilt', vanilla: 'Vanilla' })[value] || 'Fabric';
-  function syncProfile() {
-    const profile = profileRead();
-    $('#profile-version').value = profile.version;
-    $('#profile-loader').value = profile.loader;
-    $('#home-profile-meta').textContent = `${profile.version} · ${loaderName(profile.loader)}`;
-  }
-  function saveProfile() {
-    const profile = { version: $('#profile-version').value, loader: $('#profile-loader').value };
-    try { localStorage.setItem(profileKey, JSON.stringify(profile)); } catch { toast('Your browser could not save this profile.'); }
-    syncProfile();
-  }
   const isSaved = id => libraryRead().some(item => item.id === id);
   const iconFor = (project, size = 64) => project.icon_url || `${CDN_FALLBACK}/data/${encodeURIComponent(project.project_id)}/icon.png?size=${size}`;
 
@@ -135,7 +121,6 @@
     $('#pack-count').textContent = String(packs);
     $('#library-pack-count').textContent = String(packs);
     $('#library-mod-count').textContent = String(items.filter(item => item.type === 'mod').length);
-    $('#library-total-count').textContent = String(items.length);
   }
 
   function saveProject(project, type = project.project_type || 'mod') {
@@ -230,7 +215,7 @@
     }
     if (event.target.closest('#modal-close') || event.target.id === 'project-modal') { $('#project-modal').hidden = true; return; }
     if (event.target.closest('#modal-save')) { const id = $('#modal-save').dataset.id; const project = state.projects.get(id); if (project) saveProject(project, $('#modal-save').dataset.type); return; }
-    if (event.target.closest('#launch-button')) { const profile = profileRead(); toast(`Desktop runtime needed to launch ${profile.version} with ${loaderName(profile.loader)}.`); return; }
+    if (event.target.closest('#launch-button')) { toast('Minecraft launching needs a desktop runtime connection.'); return; }
     if (event.target.closest('#profile-button')) { toast('Profile switching is coming with the desktop runtime.'); }
   });
 
@@ -251,9 +236,6 @@
   $('#mod-sort').addEventListener('change', () => loadCatalog('mods'));
   $('#packs-more').addEventListener('click', () => loadCatalog('packs', true));
   $('#mods-more').addEventListener('click', () => loadCatalog('mods', true));
-  $('#profile-version').addEventListener('change', saveProfile);
-  $('#profile-loader').addEventListener('change', saveProfile);
-  syncProfile();
   updateCounts();
   loadHome();
 })();
