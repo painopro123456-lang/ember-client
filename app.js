@@ -153,7 +153,8 @@
     const kind = project.project_type || 'mod';
     const cover = project.gallery?.[0] || project.icon_url || '';
     const icon = project.icon_url || '';
-    $('#modal-cover').style.backgroundImage = cover ? `linear-gradient(0deg,#14151955,transparent),url("${cover.replace(/["\\]/g, '')}")` : '';
+    $('#modal-cover-image').src = cover;
+    $('#modal-cover-image').style.visibility = cover ? 'visible' : 'hidden';
     $('#modal-icon').src = icon;
     $('#modal-icon').style.visibility = icon ? 'visible' : 'hidden';
     $('#modal-title').textContent = project.title || 'Untitled project';
